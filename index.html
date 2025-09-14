@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Details</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #eef2f7;
+      color: #333;
+    }
+
+    header {
+      background:  #6930d4d4;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 6px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0077b6;
+      border-left: 4px solid #0077b6;
+      padding-left: 8px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #00d5ff;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0b8daa;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+
+    th {
+      background: #0077b6;
+      color: white;
+      font-size: 15px;
+    }
+
+    tr:nth-child(even) {
+      background: #eedfdf;
+    }
+
+    .action-btn {
+      margin: 0 5px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .edit-btn {
+      background: #49e80a;
+      color: white;
+    }
+
+    .edit-btn:hover {
+      background: #32e106;
+    }
+
+    .delete-btn {
+      background: #e63946;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background: #c1121f;
+    }
+  </style>
+</head>
+<body>
+  <header>Patient Details</header>
+  <div class="container">
+    <h2>Add / Update Patient</h2>
+    <form id="crudForm">
+      <input type="text" id="name" placeholder="Patient Name" required>
+      <input type="date" id="admissionDate" required>
+      <input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10}" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <button type="submit">Save</button>
+    </form>
+
+    <h2>Patient Records</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Name</th>
+          <th>Date of Admission</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Records will appear here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let records = JSON.parse(localStorage.getItem("patients")) || [];
+    let editIndex = -1;
+
+    const form = document.getElementById('crudForm');
+    const tableBody = document.getElementById('tableBody');
+    const nameInput = document.getElementById('name');
+    const admissionDateInput = document.getElementById('admissionDate');
+    const phoneInput = document.getElementById('phone');
+    const emailInput = document.getElementById('email');
+
+    renderTable();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = nameInput.value.trim();
+      const admissionDate = admissionDateInput.value;
+      const phone = phoneInput.value.trim();
+      const email = emailInput.value.trim();
+
+      if (editIndex === -1) {
+        records.push({ name, admissionDate, phone, email });
+      } else {
+        records[editIndex] = { name, admissionDate, phone, email };
+        editIndex = -1;
+      }
+
+      saveToLocalStorage();
+      form.reset();
+      renderTable();
+    });
+
+    function renderTable() {
+      tableBody.innerHTML = '';
+      records.forEach((record, index) => {
+        const row = `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${record.name}</td>
+            <td>${record.admissionDate}</td>
+            <td>${record.phone}</td>
+            <td>${record.email}</td>
+            <td>
+              <button class="action-btn edit-btn" onclick="editRecord(${index})">Edit</button>
+              <button class="action-btn delete-btn" onclick="deleteRecord(${index})">Delete</button>
+            </td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    function editRecord(index) {
+      const record = records[index];
+      nameInput.value = record.name;
+      admissionDateInput.value = record.admissionDate;
+      phoneInput.value = record.phone;
+      emailInput.value = record.email;
+      editIndex = index;
+    }
+
+    function deleteRecord(index) {
+      records.splice(index, 1);
+      saveToLocalStorage();
+      renderTable();
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem("patients", JSON.stringify(records));
+    }
+  </script>
+</body>
+</html>
